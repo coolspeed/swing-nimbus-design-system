@@ -1070,6 +1070,20 @@ tbody tr:focus-visible {
   display: block;
 }
 
+.progress-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.animation-fps {
+  color: #68717a;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .progress-track {
   position: relative;
   height: 19px;

@@ -106,6 +106,10 @@ test("keeps the design-system tokens and interactive contracts explicit", async 
   assert.match(css, /@media \(max-width:\s*600px\)[\s\S]*?\.look-in\s*\{[\s\S]*?grid-template-columns:\s*auto minmax\(0,\s*1fr\)[\s\S]*?\.file-toolbar\s*\{[\s\S]*?grid-column:\s*2/i);
   assert.match(page, /className="progress-value">72%/);
   assert.doesNotMatch(page, /Adjust progress|progress-control/);
+  assert.match(page, /const \[animationFps, setAnimationFps\] = useState<number \| null>\(null\)/);
+  assert.match(page, /const measureAnimationFrame = \(timestamp: number\)[\s\S]*?elapsed >= 1000[\s\S]*?setAnimationFps\(Math\.round\(\(frameCount \* 1000\) \/ elapsed\)\)/);
+  assert.match(page, /className="animation-fps"[\s\S]*?FPS: \{animationFps \?\? "--"\}/);
+  assert.match(css, /\.animation-fps\s*\{[\s\S]*?font-variant-numeric:\s*tabular-nums/i);
   assert.match(page, /progress-indeterminate-pattern/);
   assert.match(page, /Array\.from\(\{ length: 24 \}/);
   assert.match(page, /scroll-arrow-left/);

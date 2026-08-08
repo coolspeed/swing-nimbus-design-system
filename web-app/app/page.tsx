@@ -711,9 +711,28 @@ function DataPanel({
 
 function FeedbackPanel() {
   const [scrollPosition, setScrollPosition] = useState(50);
+  const [animationFps, setAnimationFps] = useState<number | null>(null);
   const scrollTrackRef = useRef<HTMLDivElement>(null);
   const scrollThumbRef = useRef<HTMLSpanElement>(null);
   const dragOffsetRef = useRef(0);
+
+  useEffect(() => {
+    let frameId = 0;
+    let frameCount = 0;
+    let sampleStarted = performance.now();
+    const measureAnimationFrame = (timestamp: number) => {
+      frameCount++;
+      const elapsed = timestamp - sampleStarted;
+      if (elapsed >= 1000) {
+        setAnimationFps(Math.round((frameCount * 1000) / elapsed));
+        frameCount = 0;
+        sampleStarted = timestamp;
+      }
+      frameId = window.requestAnimationFrame(measureAnimationFrame);
+    };
+    frameId = window.requestAnimationFrame(measureAnimationFrame);
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
 
   const clampScrollPosition = (value: number) => Math.min(100, Math.max(0, value));
   const moveScrollbar = (delta: number) => {
@@ -750,7 +769,12 @@ function FeedbackPanel() {
             <span className="progress-fill" style={{ width: "72%" }} />
             <span className="progress-value">72%</span>
           </div>
-          <label>Background task</label>
+          <div className="progress-label-row">
+            <label>Background task</label>
+            <span className="animation-fps" aria-label="Background task animation frames per second">
+              FPS: {animationFps ?? "--"}
+            </span>
+          </div>
           <div className="progress-track indeterminate" role="progressbar" aria-label="Background task in progress">
             <span className="progress-indeterminate-pattern" aria-hidden="true">
               {Array.from({ length: 24 }, (_, index) => <i key={index} />)}

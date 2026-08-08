@@ -3,6 +3,7 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Graphics;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -44,6 +45,7 @@ import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
+import javax.swing.Timer;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import javax.swing.SwingConstants;
@@ -428,8 +430,23 @@ public final class Main {
         c.gridy = 0; progress.add(new JLabel("Upload progress"), c);
         JProgressBar upload = new JProgressBar(0, 100); upload.setValue(72); upload.setStringPainted(true);
         c.gridy = 1; progress.add(upload, c);
-        c.gridy = 2; progress.add(new JLabel("Background task"), c);
-        JProgressBar loading = new JProgressBar(); loading.setIndeterminate(true);
+        JLabel backgroundTaskLabel = new JLabel("Background task");
+        JLabel backgroundTaskFps = new JLabel("FPS: --", SwingConstants.RIGHT);
+        backgroundTaskFps.setForeground(new Color(104, 113, 122));
+        JPanel backgroundTaskHeading = new JPanel(new BorderLayout());
+        backgroundTaskHeading.setOpaque(false);
+        backgroundTaskHeading.add(backgroundTaskLabel, BorderLayout.WEST);
+        backgroundTaskHeading.add(backgroundTaskFps, BorderLayout.EAST);
+        c.gridy = 2; progress.add(backgroundTaskHeading, c);
+        AnimationFpsMonitor fpsMonitor = new AnimationFpsMonitor(backgroundTaskFps);
+        JProgressBar loading = new JProgressBar() {
+            @Override
+            protected void paintComponent(Graphics graphics) {
+                super.paintComponent(graphics);
+                fpsMonitor.recordFrame();
+            }
+        };
+        loading.setIndeterminate(true);
         c.gridy = 3; progress.add(loading, c);
         c.gridy = 4; progress.add(new JLabel("Horizontal scroll bar"), c);
         JScrollBar scrollBar = new JScrollBar(SwingConstants.HORIZONTAL, 38, 18, 0, 100);
@@ -589,5 +606,32 @@ public final class Main {
         status.add(new JLabel("Ready  •  Nimbus Look & Feel"), BorderLayout.WEST);
         status.add(new JLabel("Design system catalog", SwingConstants.RIGHT), BorderLayout.EAST);
         return status;
+    }
+
+    /** Reports rendered indeterminate-progress frames once per second on the EDT. */
+    private static final class AnimationFpsMonitor {
+        private final JLabel label;
+        private int frameCount;
+        private long sampleStartedNanos = System.nanoTime();
+
+        AnimationFpsMonitor(JLabel label) {
+            this.label = label;
+            Timer sampleTimer = new Timer(1000, event -> publish());
+            sampleTimer.setCoalesce(true);
+            sampleTimer.start();
+        }
+
+        void recordFrame() {
+            frameCount++;
+        }
+
+        private void publish() {
+            long now = System.nanoTime();
+            double elapsedSeconds = (now - sampleStartedNanos) / 1_000_000_000d;
+            int framesPerSecond = elapsedSeconds == 0 ? 0 : (int) Math.round(frameCount / elapsedSeconds);
+            label.setText("FPS: " + framesPerSecond);
+            frameCount = 0;
+            sampleStartedNanos = now;
+        }
     }
 }
