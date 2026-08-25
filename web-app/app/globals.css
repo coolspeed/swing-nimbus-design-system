@@ -1363,7 +1363,8 @@ tbody tr:focus-visible {
   }
 }
 
-.fake-scrollbar .scroll-thumb:active {
+.fake-scrollbar .scroll-thumb:active,
+.fake-scrollbar .scroll-thumb[data-dragging="true"] {
   border-color: #091c29;
   border-top-color: #a5c8db;
   background: linear-gradient(

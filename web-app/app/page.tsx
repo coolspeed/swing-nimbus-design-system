@@ -711,6 +711,7 @@ function DataPanel({
 
 function FeedbackPanel() {
   const [scrollPosition, setScrollPosition] = useState(50);
+  const [isScrollThumbDragging, setIsScrollThumbDragging] = useState(false);
   const [animationFps, setAnimationFps] = useState<number | null>(null);
   const scrollTrackRef = useRef<HTMLDivElement>(null);
   const scrollThumbRef = useRef<HTMLSpanElement>(null);
@@ -809,6 +810,7 @@ function FeedbackPanel() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(scrollPosition)}
+                data-dragging={isScrollThumbDragging ? "true" : undefined}
                 style={{
                   left: `${scrollPosition}%`,
                   transform: `translateX(-${scrollPosition}%)`,
@@ -819,6 +821,7 @@ function FeedbackPanel() {
                   event.stopPropagation();
                   dragOffsetRef.current = event.clientX - event.currentTarget.getBoundingClientRect().left;
                   event.currentTarget.setPointerCapture(event.pointerId);
+                  setIsScrollThumbDragging(true);
                 }}
                 onPointerMove={(event) => {
                   if (event.currentTarget.hasPointerCapture(event.pointerId)) {
@@ -829,7 +832,10 @@ function FeedbackPanel() {
                   if (event.currentTarget.hasPointerCapture(event.pointerId)) {
                     event.currentTarget.releasePointerCapture(event.pointerId);
                   }
+                  setIsScrollThumbDragging(false);
                 }}
+                onPointerCancel={() => setIsScrollThumbDragging(false)}
+                onLostPointerCapture={() => setIsScrollThumbDragging(false)}
               />
             </div>
             <button

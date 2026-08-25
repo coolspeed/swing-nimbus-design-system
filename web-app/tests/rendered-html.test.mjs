@@ -122,6 +122,9 @@ test("keeps the design-system tokens and interactive contracts explicit", async 
   assert.doesNotMatch(page, /scrollPosition \* 0\.73/);
   assert.match(page, /scrollThumbRef\.current\?\.getBoundingClientRect\(\)\.width/);
   assert.match(page, /setPointerCapture\(event\.pointerId\)/);
+  assert.match(page, /const \[isScrollThumbDragging, setIsScrollThumbDragging\] = useState\(false\)/);
+  assert.match(page, /data-dragging=\{isScrollThumbDragging \? "true" : undefined\}/);
+  assert.match(page, /setIsScrollThumbDragging\(true\)[\s\S]*?onPointerCancel=\{\(\) => setIsScrollThumbDragging\(false\)\}[\s\S]*?onLostPointerCapture=\{\(\) => setIsScrollThumbDragging\(false\)\}/);
   assert.match(page, /event\.key === "Home"[\s\S]*?event\.key === "End"/);
   assert.match(page, /event\.key === "Escape"/);
   assert.match(page, /event\.altKey/);
@@ -201,7 +204,7 @@ test("keeps the design-system tokens and interactive contracts explicit", async 
   assert.match(css, /border:\s*1px solid #0c1d28[\s\S]*?border-top-color:\s*#b9d8e7/i);
   assert.match(css, /@media \(hover:\s*hover\) and \(pointer:\s*fine\)\s*\{[\s\S]*?\.fake-scrollbar \.scroll-thumb:hover\s*\{[\s\S]*?#f5f9fa 0%,[\s\S]*?#a6bed1 32%,[\s\S]*?#e9f7fa 100%/i);
   assert.ok(css.indexOf(".fake-scrollbar .scroll-thumb:hover") < css.indexOf(".fake-scrollbar .scroll-thumb:active"));
-  assert.match(css, /\.fake-scrollbar \.scroll-thumb:active\s*\{[\s\S]*?border-color:\s*#091c29[\s\S]*?border-top-color:\s*#a5c8db[\s\S]*?#8da8be 0%,[\s\S]*?#386791 35%,[\s\S]*?#7aa7d2 100%[\s\S]*?inset 0 0 0 1px rgba\(14,43,65,\.24\)[\s\S]*?inset 0 -1px #416484[\s\S]*?0 1px 1px rgba\(5,20,32,\.24\)/i);
+  assert.match(css, /\.fake-scrollbar \.scroll-thumb:active,\s*\.fake-scrollbar \.scroll-thumb\[data-dragging="true"\]\s*\{[\s\S]*?border-color:\s*#091c29[\s\S]*?border-top-color:\s*#a5c8db[\s\S]*?#8da8be 0%,[\s\S]*?#386791 35%,[\s\S]*?#7aa7d2 100%[\s\S]*?inset 0 0 0 1px rgba\(14,43,65,\.24\)[\s\S]*?inset 0 -1px #416484[\s\S]*?0 1px 1px rgba\(5,20,32,\.24\)/i);
   assert.match(css, /mask:\s*radial-gradient\(circle 7px at 100% 50%,\s*transparent 0 6px,\s*#000 7px\)/i);
   assert.doesNotMatch(css, /radial-gradient\(circle at (?:100%|0) 50%,\s*#dfe2e5/i);
   assert.match(css, /\.nimbus-fieldset\s*\{[\s\S]*?background:\s*var\(--canvas\)[\s\S]*?box-shadow:\s*none/i);
